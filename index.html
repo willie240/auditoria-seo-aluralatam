@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auditoría SEO — aluracursos.com</title>
+  <style>
+    :root {
+      --verde: #22c55e;
+      --amarillo: #f59e0b;
+      --rojo: #ef4444;
+      --azul: #3b82f6;
+      --gris: #6b7280;
+      --fondo: #0f172a;
+      --tarjeta: #1e293b;
+      --borde: #334155;
+      --texto: #e2e8f0;
+      --texto-suave: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      line-height: 1.6;
+    }
+    /* HEADER */
+    .header {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+      border-bottom: 1px solid var(--borde);
+      padding: 2rem;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .header h1 { font-size: 1.5rem; font-weight: 700; }
+    .header h1 span { color: #60a5fa; }
+    .header .meta { color: var(--texto-suave); font-size: 0.9rem; }
+    .badge-tech {
+      background: #1d4ed8;
+      color: #bfdbfe;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* PUNTUACIÓN GENERAL */
+    .score-section {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+    }
+    .score-card {
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 1rem;
+      padding: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .score-dial {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      flex-shrink: 0;
+    }
+    .score-dial svg { width: 140px; height: 140px; transform: rotate(-90deg); }
+    .score-dial circle { fill: none; stroke-width: 12; }
+    .score-dial .bg { stroke: #334155; }
+    .score-dial .fill { stroke: #f59e0b; stroke-linecap: round;
+      stroke-dasharray: 339.29; stroke-dashoffset: 148; /* 100 - 56 = 44% vacío: 339.29 * 0.44 = 149.29 */
+    }
+    .score-number {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(0deg);
+    }
+    .score-number .num { font-size: 2.5rem; font-weight: 800; color: #f59e0b; line-height: 1; }
+    .score-number .den { font-size: 0.8rem; color: var(--texto-suave); }
+    .score-label { font-size: 1.2rem; font-weight: 700; color: #f59e0b; }
+    .score-desc { color: var(--texto-suave); max-width: 500px; }
+    .score-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+    .tag {
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .tag-rojo { background: #450a0a; color: #fca5a5; border: 1px solid #7f1d1d; }
+    .tag-amarillo { background: #451a03; color: #fcd34d; border: 1px solid #78350f; }
+    .tag-verde { background: #052e16; color: #86efac; border: 1px solid #14532d; }
+
+    /* GRID CATEGORÍAS */
+    .main { max-width: 1200px; margin: 0 auto; padding: 0 2rem 4rem; }
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--texto-suave);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+    }
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .cat-card {
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      cursor: default;
+      transition: border-color 0.2s;
+    }
+    .cat-card:hover { border-color: #475569; }
+    .cat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+    .cat-name { font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem; }
+    .cat-icon { font-size: 1.2rem; }
+    .cat-score {
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .score-bar-wrap {
+      background: #334155;
+      border-radius: 999px;
+      height: 8px;
+      margin-bottom: 0.75rem;
+    }
+    .score-bar {
+      height: 8px;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+    .cat-issues { font-size: 0.8rem; color: var(--texto-suave); }
+    .cat-issues span { display: block; padding: 0.15rem 0; }
+    .issue-crit::before { content: "✗ "; color: #ef4444; }
+    .issue-warn::before { content: "⚠ "; color: #f59e0b; }
+    .issue-ok::before { content: "✓ "; color: #22c55e; }
+
+    /* COLORES DE SCORE */
+    .c-rojo { color: #ef4444; }
+    .c-amarillo { color: #f59e0b; }
+    .c-verde { color: #22c55e; }
+    .b-rojo { background: #ef4444; }
+    .b-amarillo { background: #f59e0b; }
+    .b-verde { background: #22c55e; }
+
+    /* CORRECCIONES PRIORIZADAS */
+    .fixes-section { margin-bottom: 2.5rem; }
+    .fix-card {
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 0.75rem;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 0.75rem;
+      border-left: 4px solid transparent;
+    }
+    .fix-card.alta { border-left-color: #ef4444; }
+    .fix-card.media { border-left-color: #f59e0b; }
+    .fix-card.baja { border-left-color: #22c55e; }
+    .fix-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .fix-title { font-weight: 700; font-size: 1rem; }
+    .fix-badges { display: flex; gap: 0.5rem; flex-shrink: 0; }
+    .fix-body { color: var(--texto-suave); font-size: 0.9rem; }
+    .fix-body code {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 0.1rem 0.4rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      color: #93c5fd;
+    }
+    .fix-body pre {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 0.75rem;
+      margin-top: 0.5rem;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      color: #93c5fd;
+      font-family: 'Courier New', monospace;
+      white-space: pre-wrap;
+    }
+
+    /* HALLAZGOS DETALLADOS */
+    .findings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .finding-card {
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+    }
+    .finding-card h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--texto-suave);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--borde);
+    }
+    .data-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.35rem 0;
+      font-size: 0.875rem;
+      border-bottom: 1px solid #1e293b;
+    }
+    .data-row:last-child { border-bottom: none; }
+    .data-label { color: var(--texto-suave); }
+    .data-value { font-weight: 600; max-width: 60%; text-align: right; word-break: break-all; }
+    .pill {
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .pill-verde { background: #052e16; color: #86efac; }
+    .pill-rojo { background: #450a0a; color: #fca5a5; }
+    .pill-amarillo { background: #451a03; color: #fcd34d; }
+    .pill-azul { background: #172554; color: #93c5fd; }
+
+    /* FOOTER */
+    .footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--texto-suave);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--borde);
+    }
+
+    @media (max-width: 640px) {
+      .score-card { flex-direction: column; align-items: flex-start; }
+      .header-inner { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <h1>Auditoría SEO — <span>aluracursos.com</span></h1>
+      <p class="meta">Análisis completo · 23 de abril de 2026 · 8 categorías auditadas</p>
+    </div>
+    <span class="badge-tech">Next.js · Cloudflare CDN · HTTP/3</span>
+  </div>
+</div>
+
+<!-- PUNTUACIÓN GENERAL -->
+<div class="score-section">
+  <div class="score-card">
+    <div class="score-dial">
+      <svg viewBox="0 0 120 120">
+        <circle class="bg" cx="60" cy="60" r="54"/>
+        <circle class="fill" cx="60" cy="60" r="54"/>
+      </svg>
+      <div class="score-number">
+        <span class="num">56</span>
+        <span class="den">/ 100</span>
+      </div>
+    </div>
+    <div>
+      <div class="score-label">SEO Mejorable</div>
+      <p class="score-desc">
+        El sitio tiene una base técnica sólida (CDN, HTTPS, Next.js) pero presenta problemas críticos que están limitando
+        su posicionamiento: múltiples H1, canonical incorrecto, schema markup casi inexistente y 28 imágenes sin alt descriptivo.
+        Con las correcciones priorizadas puede llegar a 80+ en 2–3 semanas de trabajo.
+      </p>
+      <div class="score-tags">
+        <span class="tag tag-rojo">3 errores críticos</span>
+        <span class="tag tag-amarillo">6 advertencias</span>
+        <span class="tag tag-verde">8 aspectos positivos</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORÍAS -->
+<div class="main">
+  <p class="section-title">Puntuación por categoría</p>
+  <div class="categories-grid">
+
+    <!-- Meta Tags -->
+    <div class="cat-card">
+      <div class="cat-header">
+        <div class="cat-name"><span class="cat-icon">🏷️</span> Meta Tags</div>
+        <div class="cat-score c-amarillo">65<small style="font-size:1rem;color:var(--texto-suave)">/100</small></div>
+      </div>
+      <div class="score-bar-wrap"><div class="score-bar b-amarillo" style="width:65%"></div></div>
+      <div class="cat-issues">
+        <span class="issue-ok">Title presente (42 chars)</span>
+        <span class="issue-warn">Description: 170 chars (límite 160)</span>
+        <span class="issue-crit">Canonical sin www ≠ URL real (con www)</span>
+        <span class="issue-warn">"Tecnologia" en portugués en el title</span>
+        <span class="issue-ok">Viewport y charset correctos</span>
+      </div>
+    </div>
+
+    <!-- Headings -->
+    <div class="cat-card">
+      <div class="cat-header">
+        <div class="cat-name"><span class="cat-icon">📐</span> Estructura H1-H6</div>
+        <div class="cat-score c-rojo">30<small style="font-size:1rem;color:var(--texto-suave)">/100</small></div>
+      </div>
+      <div class="score-bar-wrap"><div class="score-bar b-rojo" style="width:30%"></div></div>
+      <div class="cat-issues">
+        <span class="issue-crit">5 etiquetas H1 en la homepage</span>
+        <span class="issue-warn">Jerarquía inconsistente de headings</span>
+        <span class="issue-ok">H2 y H3 presentes</span>
+        <span class="issue-warn">Algunos headings son nombres de nav</span>
+      </div>
+    </div>
+
+    <!-- Imágenes -->
+    <div class="cat-card">
+      <div class="cat-header">
+        <div class="cat-name"><span class="cat-icon">🖼️</span> Imágenes</div>
+        <div class="cat-score c-amarillo">58<small style="font-size:1rem;color:var(--texto-suave)">/100</small></div>
+      </div>
+      <div class="score-bar-wrap"><div class="score-bar b-amarillo" style="width:58%"></div></div>
+      <div class="cat-issues">
+        <span class="issue-crit">28 imágenes con alt="" (algunas no decorativas)</span>
+        <span class="issue-warn">Alt texts en portugués ("Selo de qualidade")</span>
+        <span class="issue-ok">Next.js Image con srcSet responsivo</span>
+        <span class="issue-ok">Lazy loading implementado</span>
+        <span class="issue-ok">fetchPriority="high" en hero image</span>
+      </div>
+    </div>
+
+    <!-- Rendimiento -->
+    <div class="cat-card">
+      <div class="cat-header">
+        <div class="cat-name"><span class="cat-icon">⚡</span> Rendimiento</div>
+        <div class="cat-score c-amarillo">72<small style="font-size:1rem;color:var(--texto-suave)">/100</small></div>
+      </div>
+      <div class="score-bar-wrap"><div class="score-bar b-amarillo" style="width:72%"></div></div>
+      <div class="cat-issues">
+        <span class="issue-ok">Cloudflare CDN activo</span>
+        <span class="issue-ok">HTTP/3 habilitado</span>
+        <span class="issue-ok">HSTS: max-age=31536000</span>
+        <span class="issue-ok">SSG: Next.js pre-renderizado</span>
+        <span class="issue-warn">x-powered-by expone stack técnico</span>
+        <span class="issue-warn">Muchos scripts async en &lt;head&gt;</span>
+      </div>
+    </div>
+
+    <!-- Schema Markup -->
+    <div class="cat-card">
+      <div class="cat-header">
+        <div class="cat-name"><span class="cat-icon">🧩</span> Schema Markup</div>
+        <div class="cat-score c-rojo">20<small style="font-size:1rem;color:var(--texto-suave)">/100</small></div>
+      </div>
+      <div class="score-bar-wrap"><div class="score-bar b-rojo" style="width:20%"></div></div>
+      <div class="cat-issues">
+        <span class="issue-ok">BreadcrumbList presente</span>
+        <span class="issue-crit">Sin Organization ni WebSite schema</span>
+        <span class="issue-crit">Sin Course schema (plataforma educativa)</span>
+        <span class="issue-crit">Sin EducationalOrganization</span>
+        <span class="issue-crit">Sin Review/AggregateRating (testimonios)</span>
+        <span class="issue-crit">Sin FAQPage schema</span>
+      </div>
+    </div>
+
+    <!-- Open Graph -->
+    <div class="cat-card">
+      <div class="cat-header">
+        <div class="cat-name"><span class="cat-icon">📱</span> Open Graph / Social</div>
+        <div class="cat-score c-verde">78<small style="font-size:1rem;color:var(--texto-suave)">/100</small></div>
+      </div>
+      <div class="score-bar-wrap"><div class="score-bar b-verde" style="width:78%"></div></div>
+      <div class="cat-issues">
+        <span class="issue-ok">og:title, description, url, image, type, locale ✓</span>
+        <span class="issue-ok">Twitter card: summary_large_image ✓</span>
+        <span class="issue-warn">og:url (con www) ≠ canonical (sin www)</span>
+        <span class="issue-warn">twitter:site y twitter:creator ausentes</span>
+        <span class="issue-warn">og:image:alt ausente (accesibilidad)</span>
+      </div>
+    </div>
+
+    <!-- Sitemap -->
+    <div class="cat-card">
+      <div class="cat-header">
+        <div class="cat-name"><span class="cat-icon">🗺️</span> Sitemap</div>
+        <div class="cat-score c-amarillo">55<small style="font-size:1rem;color:var(--texto-suave)">/100</small></div>
+      </div>
+      <div class="score-bar-wrap"><div class="score-bar b-amarillo" style="width:55%"></div></div>
+      <div class="cat-issues">
+        <span class="issue-ok">sitemap-index.xml existe y funciona</span>
+        <span class="issue-ok">~1.080 URLs en 3 sitemaps</span>
+        <span class="issue-warn">/sitemap.xml devuelve 404</span>
+        <span class="issue-warn">Sin &lt;lastmod&gt; en cursos ni artículos</span>
+        <span class="issue-warn">Sin &lt;changefreq&gt; en ningún sitemap</span>
+      </div>
+    </div>
+
+    <!-- Robots.txt -->
+    <div class="cat-card">
+      <div class="cat-header">
+        <div class="cat-name"><span class="cat-icon">🤖</span> Robots.txt</div>
+        <div class="cat-score c-verde">75<small style="font-size:1rem;color:var(--texto-suave)">/100</small></div>
+      </div>
+      <div class="score-bar-wrap"><div class="score-bar b-verde" style="width:75%"></div></div>
+      <div class="cat-issues">
+        <span class="issue-ok">Configuración correcta y clara</span>
+        <span class="issue-ok">Áreas de pago y admin bloqueadas</span>
+        <span class="issue-ok">Referencia al sitemap-index.xml</span>
+        <span class="issue-warn">Referencia al sitemap no verificada (404)</span>
+        <span class="issue-warn">Sin Crawl-delay</span>
+        <span class="issue-warn">Sin reglas específicas por bot</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CORRECCIONES PRIORIZADAS -->
+  <p class="section-title">Correcciones priorizadas por impacto</p>
+  <div class="fixes-section">
+
+    <!-- CRÍTICA 1 -->
+    <div class="fix-card alta">
+      <div class="fix-header">
+        <div class="fix-title">⚠️ Múltiples H1: se detectaron 5 etiquetas H1 en la homepage</div>
+        <div class="fix-badges">
+          <span class="tag tag-rojo">CRÍTICO</span>
+          <span class="tag tag-amarillo">Headings</span>
+        </div>
+      </div>
+      <div class="fix-body">
+        <p>Google usa el H1 como la señal principal de tema de una página. Tener 5 H1 distintos diluye esa señal y confunde
+        al crawler. Los H1 detectados son: <em>"Sumérgete en Tecnología!"</em>, <em>"Aprende con los expertos…"</em>,
+        <em>"Luri, nuestra IA…"</em>, <em>"¿En qué tecnología quieres profundizar?"</em> y <em>"Nuestras Formaciones, tu Guía"</em>.</p>
+        <p style="margin-top:0.5rem;"><strong>Solución:</strong> Mantener solo el primero como H1 y convertir el resto en H2 o H3 según su relevancia en la jerarquía visual.</p>
+        <pre>&lt;!-- ✅ Solo uno --&gt;
+&lt;h1&gt;Sumérgete en Tecnología&lt;/h1&gt;
+
+&lt;!-- El resto como H2 --&gt;
+&lt;h2&gt;Aprende con los expertos del mercado&lt;/h2&gt;
+&lt;h2&gt;Luri, nuestra IA que te ayuda a estudiar&lt;/h2&gt;
+&lt;h2&gt;¿En qué tecnología quieres profundizar?&lt;/h2&gt;
+&lt;h2&gt;Nuestras Formaciones, tu Guía&lt;/h2&gt;</pre>
+      </div>
+    </div>
+
+    <!-- CRÍTICA 2 -->
+    <div class="fix-card alta">
+      <div class="fix-header">
+        <div class="fix-title">🔗 Canonical URL incorrecta: sin www vs. dominio real con www</div>
+        <div class="fix-badges">
+          <span class="tag tag-rojo">CRÍTICO</span>
+          <span class="tag tag-amarillo">Meta Tags</span>
+        </div>
+      </div>
+      <div class="fix-body">
+        <p>El canonical apunta a <code>https://aluracursos.com</code> (sin www), pero el sitio real sirve en
+        <code>https://www.aluracursos.com</code>. Además, el <code>og:url</code> usa la versión con www.
+        Esta inconsistencia puede provocar que Google index la versión incorrecta o que trate ambas como páginas duplicadas.</p>
+        <p style="margin-top:0.5rem;"><strong>Solución:</strong> Unificar canonical y og:url en la misma versión preferida (recomendamos con www si esa es la URL real):</p>
+        <pre>&lt;link rel="canonical" href="https://www.aluracursos.com" /&gt;
+&lt;meta property="og:url" content="https://www.aluracursos.com" /&gt;</pre>
+        <p style="margin-top:0.5rem;">También asegurarse de que <code>https://aluracursos.com</code> redirecciona 301 a <code>https://www.aluracursos.com</code>.</p>
+      </div>
+    </div>
+
+    <!-- CRÍTICA 3 -->
+    <div class="fix-card alta">
+      <div class="fix-header">
+        <div class="fix-title">🧩 Schema Markup casi inexistente en una plataforma educativa</div>
+        <div class="fix-badges">
+          <span class="tag tag-rojo">CRÍTICO</span>
+          <span class="tag tag-azul">Rich Results</span>
+        </div>
+      </div>
+      <div class="fix-body">
+        <p>Solo se encontró <code>BreadcrumbList</code>. Una plataforma educativa debería tener al menos:
+        <strong>Organization, WebSite, Course, EducationalOrganization, AggregateRating y FAQPage</strong>.
+        Los Rich Snippets de cursos pueden duplicar el CTR en SERPs.</p>
+        <pre>&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": ["EducationalOrganization", "Organization"],
+  "name": "Alura Latam",
+  "url": "https://www.aluracursos.com",
+  "logo": "https://www.aluracursos.com/img/logo.png",
+  "sameAs": [
+    "https://www.facebook.com/aluracursoslatam/",
+    "https://www.linkedin.com/company/alura-latam/",
+    "https://instagram.com/aluralatam"
+  ],
+  "description": "Plataforma de cursos online de tecnología en español para LATAM"
+}
+&lt;/script&gt;
+
+&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Alura Latam",
+  "url": "https://www.aluracursos.com",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://www.aluracursos.com/busca?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+&lt;/script&gt;</pre>
+      </div>
+    </div>
+
+    <!-- MEDIA 1 -->
+    <div class="fix-card media">
+      <div class="fix-header">
+        <div class="fix-title">🖼️ 28 imágenes con alt="" — revisar cuáles son realmente decorativas</div>
+        <div class="fix-badges">
+          <span class="tag tag-amarillo">MEDIA</span>
+          <span class="tag tag-amarillo">Accesibilidad</span>
+        </div>
+      </div>
+      <div class="fix-body">
+        <p>Usar <code>alt=""</code> es correcto para imágenes puramente decorativas (fondos, sombras, separadores).
+        Sin embargo, algunas imágenes identificadas con alt vacío tienen significado visual:
+        <em>video-play button, luri-hero-bg, formations-sub, bg-luri-mobile</em>.
+        Además, los textos alt que sí existen están <strong>en portugués</strong>: <em>"Selo de qualidade Alura"</em>,
+        <em>"Logos da Alura, Fiap e PM3"</em>, <em>"Logo da Alun"</em>.</p>
+        <pre>&lt;!-- ❌ Actual --&gt;
+&lt;img alt="Selo de qualidade Alura" ...&gt;
+&lt;img alt="Logos da Alura, Fiap e PM3" ...&gt;
+
+&lt;!-- ✅ Correcto (en español) --&gt;
+&lt;img alt="Sello de calidad Alura" ...&gt;
+&lt;img alt="Logos de Alura, FIAP y PM3" ...&gt;</pre>
+      </div>
+    </div>
+
+    <!-- MEDIA 2 -->
+    <div class="fix-card media">
+      <div class="fix-header">
+        <div class="fix-title">📏 Meta description supera 160 caracteres (170 actuales)</div>
+        <div class="fix-badges">
+          <span class="tag tag-amarillo">MEDIA</span>
+          <span class="tag tag-amarillo">Meta Tags</span>
+        </div>
+      </div>
+      <div class="fix-body">
+        <p>La description actual tiene 170 caracteres. Google trunca las descriptions en ~155-160 caracteres en los resultados
+        de búsqueda, con lo que el mensaje se cortará y el usuario no verá el mensaje completo.</p>
+        <p style="margin-top:0.5rem;"><strong>Actual (170 chars):</strong></p>
+        <pre>Aprende Programación, Desarrollo Web (Front-End), Data Science e Innovación y
+Gestión con nuestra didáctica innovadora enfocada en prepararte para el mercado de trabajo.</pre>
+        <p style="margin-top:0.5rem;"><strong>Propuesta (148 chars):</strong></p>
+        <pre>Aprende Programación, Data Science, IA y Desarrollo Web con expertos.
+Cursos online en español, prácticos y enfocados en el mercado laboral tech.</pre>
+      </div>
+    </div>
+
+    <!-- MEDIA 3 -->
+    <div class="fix-card media">
+      <div class="fix-header">
+        <div class="fix-title">🗺️ /sitemap.xml devuelve 404 — añadir redirección</div>
+        <div class="fix-badges">
+          <span class="tag tag-amarillo">MEDIA</span>
+          <span class="tag tag-amarillo">Sitemap</span>
+        </div>
+      </div>
+      <div class="fix-body">
+        <p>Muchas herramientas SEO y bots buscan <code>/sitemap.xml</code> por defecto.
+        El sitio devuelve 404 en esa ruta — el sitemap real está en <code>/sitemap-index.xml</code>.
+        Añadir una redirección 301 soluciona el problema sin mover el archivo.</p>
+        <pre># En next.config.js:
+async redirects() {
+  return [
+    {
+      source: '/sitemap.xml',
+      destination: '/sitemap-index.xml',
+      permanent: true,
+    },
+  ]
+}</pre>
+      </div>
+    </div>
+
+    <!-- MEDIA 4 -->
+    <div class="fix-card media">
+      <div class="fix-header">
+        <div class="fix-title">📅 Sitemaps sin &lt;lastmod&gt; — añadir fechas de modificación</div>
+        <div class="fix-badges">
+          <span class="tag tag-amarillo">MEDIA</span>
+          <span class="tag tag-amarillo">Sitemap</span>
+        </div>
+      </div>
+      <div class="fix-body">
+        <p>Los 3 sitemaps (564 cursos + 500 artículos + 16 institucionales) no incluyen <code>&lt;lastmod&gt;</code>.
+        Esta fecha ayuda a Googlebot a priorizar qué URLs recrawlear primero, especialmente importante para
+        las 500 URLs de artículos del blog que se actualizan frecuentemente.</p>
+        <pre>&lt;url&gt;
+  &lt;loc&gt;https://www.aluracursos.com/blog/articulo&lt;/loc&gt;
+  &lt;lastmod&gt;2026-04-10&lt;/lastmod&gt;
+  &lt;changefreq&gt;monthly&lt;/changefreq&gt;
+  &lt;priority&gt;0.7&lt;/priority&gt;
+&lt;/url&gt;</pre>
+      </div>
+    </div>
+
+    <!-- BAJA 1 -->
+    <div class="fix-card baja">
+      <div class="fix-header">
+        <div class="fix-title">🌍 Sin hreflang — considerar si hay versiones por país</div>
+        <div class="fix-badges">
+          <span class="tag tag-verde">BAJA</span>
+          <span class="tag tag-amarillo">Internacionalización</span>
+        </div>
+      </div>
+      <div class="fix-body">
+        <p>No se detectaron etiquetas <code>hreflang</code>. Si el sitio sirve el mismo contenido a todos los países
+        hispanohablantes de LATAM, podría beneficiarse de hreflang para mejorar la indexación por región
+        (México, Argentina, Colombia, etc.) o al menos de <code>hreflang="es-419"</code> para Spanish LATAM.</p>
+        <pre>&lt;link rel="alternate" hreflang="es-419" href="https://www.aluracursos.com/" /&gt;
+&lt;link rel="alternate" hreflang="x-default" href="https://www.aluracursos.com/" /&gt;</pre>
+      </div>
+    </div>
+
+    <!-- BAJA 2 -->
+    <div class="fix-card baja">
+      <div class="fix-header">
+        <div class="fix-title">🐦 Twitter tags incompletos: faltan twitter:site y twitter:creator</div>
+        <div class="fix-badges">
+          <span class="tag tag-verde">BAJA</span>
+          <span class="tag tag-amarillo">Social</span>
+        </div>
+      </div>
+      <div class="fix-body">
+        <p>El Twitter Card está configurado pero le faltan <code>twitter:site</code> y <code>twitter:creator</code>,
+        que mejoran la atribución y el display en X/Twitter.</p>
+        <pre>&lt;meta name="twitter:site" content="@aluralatam" /&gt;
+&lt;meta name="twitter:creator" content="@aluralatam" /&gt;
+&lt;meta property="og:image:alt" content="Alura Latam — Plataforma de cursos tech en español" /&gt;</pre>
+      </div>
+    </div>
+
+    <!-- BAJA 3 -->
+    <div class="fix-card baja">
+      <div class="fix-header">
+        <div class="fix-title">🏷️ Title con "Tecnologia" en portugués (falta tilde)</div>
+        <div class="fix-badges">
+          <span class="tag tag-verde">BAJA</span>
+          <span class="tag tag-amarillo">Meta Tags</span>
+        </div>
+      </div>
+      <div class="fix-body">
+        <p>El title actual es <code>Alura Latam | Cursos Online de Tecnologia</code>.
+        "Tecnologia" es portugués; en español debe ser "Tecnología". Aunque menor, afecta la percepción
+        de calidad y consistencia del idioma del sitio.</p>
+        <pre>&lt;!-- ❌ Actual --&gt;
+&lt;title&gt;Alura Latam | Cursos Online de Tecnologia&lt;/title&gt;
+
+&lt;!-- ✅ Correcto --&gt;
+&lt;title&gt;Alura Latam | Cursos Online de Tecnología&lt;/title&gt;</pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- HALLAZGOS DETALLADOS -->
+  <p class="section-title">Datos técnicos del análisis</p>
+  <div class="findings-grid">
+
+    <div class="finding-card">
+      <h3>🏷️ Meta Tags</h3>
+      <div class="data-row">
+        <span class="data-label">Title</span>
+        <span class="data-value">Alura Latam | Cursos Online de Tecnologia</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Longitud title</span>
+        <span class="data-value"><span class="pill pill-verde">42 chars ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Meta description</span>
+        <span class="data-value"><span class="pill pill-amarillo">170 chars ⚠️</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Canonical</span>
+        <span class="data-value"><span class="pill pill-rojo">sin www ❌</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Viewport</span>
+        <span class="data-value"><span class="pill pill-verde">Presente ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Charset</span>
+        <span class="data-value"><span class="pill pill-verde">UTF-8 ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Meta robots</span>
+        <span class="data-value"><span class="pill pill-verde">Ausente (por defecto index/follow) ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Hreflang</span>
+        <span class="data-value"><span class="pill pill-amarillo">Ausente ⚠️</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Theme color</span>
+        <span class="data-value">#2A7AE4</span>
+      </div>
+    </div>
+
+    <div class="finding-card">
+      <h3>📐 Estructura de Headings</h3>
+      <div class="data-row">
+        <span class="data-label">Etiquetas H1</span>
+        <span class="data-value"><span class="pill pill-rojo">5 etiquetas ❌</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">H1 #1</span>
+        <span class="data-value">"Sumérgete en Tecnología!"</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">H1 #2</span>
+        <span class="data-value">"Aprende con los expertos…"</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">H1 #3</span>
+        <span class="data-value">"Luri, nuestra IA…"</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">H1 #4</span>
+        <span class="data-value">"¿En qué tecnología…?"</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">H1 #5</span>
+        <span class="data-value">"Nuestras Formaciones…"</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">H2 presentes</span>
+        <span class="data-value"><span class="pill pill-verde">Sí ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">H3 presentes</span>
+        <span class="data-value"><span class="pill pill-verde">Sí ✓</span></span>
+      </div>
+    </div>
+
+    <div class="finding-card">
+      <h3>🖼️ Imágenes</h3>
+      <div class="data-row">
+        <span class="data-label">Total imágenes</span>
+        <span class="data-value">~38 (incluyendo tracking px)</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Con alt=""</span>
+        <span class="data-value"><span class="pill pill-rojo">28 imágenes ❌</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Con alt descriptivo</span>
+        <span class="data-value">10 imágenes</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Alt en idioma incorrecto</span>
+        <span class="data-value"><span class="pill pill-amarillo">3 en portugués ⚠️</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Lazy loading</span>
+        <span class="data-value"><span class="pill pill-verde">Implementado ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Imágenes responsivas</span>
+        <span class="data-value"><span class="pill pill-verde">srcSet activo ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Hero fetchPriority</span>
+        <span class="data-value"><span class="pill pill-verde">high ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Optimización</span>
+        <span class="data-value"><span class="pill pill-verde">Next.js Image ✓</span></span>
+      </div>
+    </div>
+
+    <div class="finding-card">
+      <h3>📱 Open Graph & Social</h3>
+      <div class="data-row">
+        <span class="data-label">og:title</span>
+        <span class="data-value"><span class="pill pill-verde">Presente ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">og:description</span>
+        <span class="data-value"><span class="pill pill-verde">Presente ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">og:image</span>
+        <span class="data-value"><span class="pill pill-verde">Presente ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">og:url</span>
+        <span class="data-value"><span class="pill pill-amarillo">Con www (≠ canonical)</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">og:locale</span>
+        <span class="data-value">es_LA ✓</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">og:type</span>
+        <span class="data-value">website ✓</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Twitter card</span>
+        <span class="data-value">summary_large_image ✓</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">twitter:site</span>
+        <span class="data-value"><span class="pill pill-amarillo">Ausente ⚠️</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">og:image:alt</span>
+        <span class="data-value"><span class="pill pill-amarillo">Ausente ⚠️</span></span>
+      </div>
+    </div>
+
+    <div class="finding-card">
+      <h3>🗺️ Sitemap</h3>
+      <div class="data-row">
+        <span class="data-label">sitemap-index.xml</span>
+        <span class="data-value"><span class="pill pill-verde">200 OK ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">/sitemap.xml</span>
+        <span class="data-value"><span class="pill pill-rojo">404 ❌</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">sitemap-cursos.xml</span>
+        <span class="data-value">564 URLs</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">sitemap-artigos.xml</span>
+        <span class="data-value">500 URLs</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">sitemap-institucionais.xml</span>
+        <span class="data-value">16 URLs</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Total URLs indexadas</span>
+        <span class="data-value">~1.080</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">&lt;lastmod&gt;</span>
+        <span class="data-value"><span class="pill pill-amarillo">Solo institucionales ⚠️</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">&lt;changefreq&gt;</span>
+        <span class="data-value"><span class="pill pill-amarillo">Ausente ⚠️</span></span>
+      </div>
+    </div>
+
+    <div class="finding-card">
+      <h3>🤖 Robots.txt & HTTP</h3>
+      <div class="data-row">
+        <span class="data-label">robots.txt</span>
+        <span class="data-value"><span class="pill pill-verde">200 OK ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">User-agent: *</span>
+        <span class="data-value">Allow: / ✓</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Admin bloqueado</span>
+        <span class="data-value"><span class="pill pill-verde">Sí ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Pagos bloqueados</span>
+        <span class="data-value"><span class="pill pill-verde">Sí ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">HTTP Status</span>
+        <span class="data-value"><span class="pill pill-verde">200 OK ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">HTTPS</span>
+        <span class="data-value"><span class="pill pill-verde">Sí ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">HSTS</span>
+        <span class="data-value"><span class="pill pill-verde">max-age=31536000 ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">HTTP/3</span>
+        <span class="data-value"><span class="pill pill-verde">Habilitado ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">CDN</span>
+        <span class="data-value"><span class="pill pill-verde">Cloudflare ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Cache-Control</span>
+        <span class="data-value">max-age=3600, s-maxage=10800 ✓</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">x-powered-by</span>
+        <span class="data-value"><span class="pill pill-amarillo">Expone Next.js ⚠️</span></span>
+      </div>
+    </div>
+
+    <div class="finding-card">
+      <h3>🔗 Links</h3>
+      <div class="data-row">
+        <span class="data-label">Links internos</span>
+        <span class="data-value">100+ ✓</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Links externos</span>
+        <span class="data-value">~12 (redes + app)</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Login</span>
+        <span class="data-value">app.aluracursos.com</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Soporte</span>
+        <span class="data-value">soporte.aluracursos.com</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Facebook</span>
+        <span class="data-value">facebook.com/aluracursoslatam</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Instagram</span>
+        <span class="data-value">instagram.com/aluralatam</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">LinkedIn</span>
+        <span class="data-value">linkedin.com/company/alura-latam</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">YouTube</span>
+        <span class="data-value">youtube.com/channel/UCAy2...</span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">WhatsApp</span>
+        <span class="data-value">+57 317 568 5241</span>
+      </div>
+    </div>
+
+    <div class="finding-card">
+      <h3>🧩 Schema Markup</h3>
+      <div class="data-row">
+        <span class="data-label">BreadcrumbList</span>
+        <span class="data-value"><span class="pill pill-verde">Presente ✓</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Organization</span>
+        <span class="data-value"><span class="pill pill-rojo">Ausente ❌</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">WebSite</span>
+        <span class="data-value"><span class="pill pill-rojo">Ausente ❌</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">Course</span>
+        <span class="data-value"><span class="pill pill-rojo">Ausente ❌</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">EducationalOrganization</span>
+        <span class="data-value"><span class="pill pill-rojo">Ausente ❌</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">AggregateRating</span>
+        <span class="data-value"><span class="pill pill-rojo">Ausente ❌</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">FAQPage</span>
+        <span class="data-value"><span class="pill pill-rojo">Ausente ❌</span></span>
+      </div>
+      <div class="data-row">
+        <span class="data-label">SiteLinksSearchBox</span>
+        <span class="data-value"><span class="pill pill-rojo">Ausente ❌</span></span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">
+  Informe generado por Claude Code (Anthropic) · aluracursos.com · 23 de abril de 2026<br>
+  Análisis basado en fetching real del HTML, HTTP headers, sitemaps y robots.txt
+</div>
+
+</body>
+</html>
